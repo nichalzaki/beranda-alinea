@@ -243,6 +243,43 @@ nav a:hover { background: var(--alight); color: var(--accent); }
   line-height: 1;
 }
 
+/* Side parallax — fixed strips di tepi kiri & kanan */
+#side-parallax {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.side-col {
+  position: absolute;
+  top: 0;
+  width: 120px;
+  height: 100%;
+}
+
+.side-col.left  { left: 0; }
+.side-col.right { right: 0; }
+
+.side-letter {
+  position: absolute;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.04;
+  user-select: none;
+  will-change: transform;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .side-letter { opacity: 0.05; }
+
+@media (max-width: 1280px) {
+  #side-parallax { display: none; }
+}
+
 /* ============================================================
    HERO
    ============================================================ */
@@ -808,7 +845,7 @@ nav a:hover { background: var(--alight); color: var(--accent); }
   justify-content: center;
   gap: 10px;
   padding: 15px 36px;
-  background: var(--accent);
+  background: #25D366;
   color: #fff;
   border-radius: 50px;
   font-weight: 700;
@@ -821,12 +858,12 @@ nav a:hover { background: var(--alight); color: var(--accent); }
   align-self: flex-start;
 }
 
-[data-theme="dark"] .btn-wa-submit { background: var(--accent); color: #fff; }
+[data-theme="dark"] .btn-wa-submit { background: #25D366; color: #fff; }
 
 .btn-wa-submit:hover {
-  background: var(--accent-hover);
+  background: #1ebe5d;
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(44,62,107,0.35);
+  box-shadow: 0 6px 24px rgba(37,211,102,0.4);
 }
 
 .btn-wa-submit svg { width: 18px; height: 18px; fill: currentColor; }
@@ -980,25 +1017,25 @@ footer {
 .wa-fab-btn {
   width: 56px; height: 56px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #25D366;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 20px rgba(44,62,107,0.4);
+  box-shadow: 0 4px 20px rgba(37,211,102,0.45);
   transition: all var(--t);
   position: relative;
 }
 
-.wa-fab-btn:hover { transform: scale(1.08); background: var(--accent-hover); }
+.wa-fab-btn:hover { transform: scale(1.08); background: #1ebe5d; }
 .wa-fab-btn svg { fill: #fff; width: 26px; height: 26px; }
 
 .wa-fab-pulse {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  background: rgba(44,62,107,0.2);
+  background: rgba(37,211,102,0.25);
   animation: waPulse 2.5s ease-in-out infinite;
 }
 
@@ -1090,6 +1127,12 @@ footer {
 </style>
 </head>
 <body>
+
+<!-- SIDE PARALLAX LETTERS -->
+<div id="side-parallax" aria-hidden="true">
+  <div class="side-col left"  id="sideLeft"></div>
+  <div class="side-col right" id="sideRight"></div>
+</div>
 
 <!-- FLOATING UI CONTROLS -->
 <div class="ui-controls">
@@ -1395,6 +1438,54 @@ function initParallax(containerId, letters, count) {
     });
   }, { passive: true });
 }
+
+/* ============================================================
+   SIDE PARALLAX — tepi kiri & kanan, hidden di mobile
+   ============================================================ */
+(function() {
+  if (window.innerWidth <= 1280) return;
+
+  const WORDS = ['Alinea','Buku','Ilmu','Terbit','Islami','Akademik','Karya','Pena','Naskah','Wacana','Riset','Ijtihad','Hikmah','Pustaka','Kalam'];
+  const leftCol  = document.getElementById('sideLeft');
+  const rightCol = document.getElementById('sideRight');
+  if (!leftCol || !rightCol) return;
+
+  const allEls = [];
+
+  function addLetters(col, side) {
+    const count = 10;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'side-letter';
+      const word = WORDS[Math.floor(Math.random() * WORDS.length)];
+      el.textContent = word[Math.floor(Math.random() * word.length)];
+      const size = 40 + Math.random() * 80;
+      el.style.fontSize = size + 'px';
+      const xRange = 100 - size * 0.6;
+      el.style.left = Math.max(0, Math.random() * xRange) + 'px';
+      el.style.top  = (i * 10 + Math.random() * 8) + 'vh';
+      el.style.opacity = 0.02 + Math.random() * 0.05;
+      col.appendChild(el);
+      allEls.push({ el, speed: 0.04 + Math.random() * 0.12 });
+    }
+  }
+
+  addLetters(leftCol,  'left');
+  addLetters(rightCol, 'right');
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const sy = window.scrollY;
+      allEls.forEach(({ el, speed }) => {
+        el.style.transform = `translateY(${sy * speed * -0.5}px)`;
+      });
+      ticking = false;
+    });
+  }, { passive: true });
+})();
 
 initParallax('parallaxBg',      'ALINEA·BUKU·ILMU·', 10);
 initParallax('parallaxKat',     'KATEGORI·ISLAMI·AKADEMIK·', 7);
